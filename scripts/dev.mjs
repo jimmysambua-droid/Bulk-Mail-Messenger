@@ -26,6 +26,7 @@ const env = {
   BMM_API_TOKEN: process.env.BMM_API_TOKEN || randomBytes(32).toString('hex'),
   BMM_ALLOWED_ORIGINS: `${webUrl},http://localhost:${webPort}`,
   PYTHONUNBUFFERED: '1',
+  BMM_WATCH_STDIN: '1',
 }
 
 const children = []
