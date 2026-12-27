@@ -1,0 +1,34 @@
+{
+  "title": "Engineering candidates",
+  "worksheets": [
+    {
+      "id": 0,
+      "title": "Candidates",
+      "rows": [
+        ["Name", "Email", "Phone", "LinkedIn", "Stack", "Location", "Status"],
+        ["Pablo Guimarães", "pablo.guimaraes@example.com", "+55 11 5550 0101", "linkedin.com/in/example-pablo", "Python, FastAPI", "São Paulo", "Not Contacted"],
+        ["Hannah Weiss", "hannah.weiss@example.com", "+49 30 5550 0102", "linkedin.com/in/example-hannah", "React, TypeScript", "Berlin", ""],
+        ["Omar Haddad", "omar.haddad@example.com", "+971 4 555 0103", "linkedin.com/in/example-omar", "Go, Kubernetes", "Dubai", "Email sent Dec 12, 2026 09:15 AM"],
+        ["Sofia Rossi", "sofia.rossi@example.com", "+39 06 5550 0104", "linkedin.com/in/example-sofia", "", "Rome", "Met at PyCon, prefers email"],
+        ["Kenji Watanabe", "", "+81 3 5550 0105", "linkedin.com/in/example-kenji", "Java, Spring", "Tokyo", ""],
+        ["Amara Diallo", "amara.diallo@example", "+221 33 555 0106", "linkedin.com/in/example-amara", "Node.js", "Dakar", ""],
+        ["Pablo G.", "Pablo.Guimaraes@example.com", "", "", "Python", "São Paulo", ""],
+        ["Nora Lindqvist", "nora.lindqvist@example.com", "+46 8 555 0107", "linkedin.com/in/example-nora", "Rust, C++", "Stockholm", "Unsubscribed"],
+        ["Ethan Brooks", "ethan.brooks@example.com", "+1 512 555 0108", "linkedin.com/in/example-ethan", "Python, Django", "Austin", "Not Contacted"],
+        ["Zofia Kamińska", "zofia.kaminska@example.com", "+48 22 555 0109", "linkedin.com/in/example-zofia", "React Native", "Warsaw", "Dec 3, 2026 4:20 PM"],
+        ["Liam O'Connor", "liam.oconnor@example.com", "+353 1 555 0110", "linkedin.com/in/example-liam", "C#, .NET", "Dublin", ""],
+        ["Chloé Martin", "chloe.martin@example.com", "+33 1 5550 0111", "linkedin.com/in/example-chloe", "Vue, Nuxt", "Lyon", "Not Contacted"]
+      ]
+    },
+    {
+      "id": 1201,
+      "title": "Designers",
+      "rows": [
+        ["Imported from the 2026 list"],
+        ["Full Name", "Notes", "E-mail Address", "Skills", "City", "Outcome"],
+        ["Freya Hansen", "Portfolio reviewed", "freya.hansen@example.com", "Figma, Motion", "Oslo", ""],
+        ["Mateo Silva", "", "mateo.silva@example.com", "Illustration", "Porto", "Call back in January"]
+      ]
+    }
+  ]
+}
