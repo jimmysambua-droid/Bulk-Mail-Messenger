@@ -1,0 +1,30 @@
+{
+  "name": "bulk-mail-messenger",
+  "productName": "Bulk Mail Messenger",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Outlook-style mail client with personalised bulk sending from Google Sheets.",
+  "author": "Bulk Mail Messenger",
+  "main": "electron/main.js",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:demo": "node scripts/dev.mjs --demo",
+    "dev:frontend": "npm run dev -w frontend",
+    "dev:backend": "node scripts/dev.mjs --backend-only",
+    "electron:dev": "node scripts/dev.mjs --electron",
+    "electron:demo": "node scripts/dev.mjs --electron --demo",
+    "build": "npm run build -w frontend",
+    "build:backend": "node scripts/build-backend.mjs",
+    "electron:build": "npm run build && npm run build:backend && electron-builder --config electron/electron-builder.yml",
+    "typecheck": "npm run typecheck -w frontend",
+    "test": "node scripts/py.mjs -m pytest tests/backend -q"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
