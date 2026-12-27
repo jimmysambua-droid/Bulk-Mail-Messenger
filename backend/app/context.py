@@ -5,8 +5,11 @@ import httpx
 from .config import Config
 from .database.db import Database
 from .security.secrets import SecretStore
+from .services.contacts_service import ContactsService
 from .services.outlook_service import OutlookService
 from .services.settings_service import SettingsService
+from .services.sheets_service import SheetsService
+from .services.template_service import TemplateService
 from .utils.lock import InstanceLock
 
 
@@ -20,11 +23,15 @@ class AppContext:
         self.settings = SettingsService(self.db, self.secrets, config)
         self.http = httpx.Client(timeout=httpx.Timeout(30, connect=10))
         self.outlook = OutlookService(config, self.db, self.secrets, self.settings, self.http)
+        self.sheets = SheetsService(config, self.db, self.secrets, self.settings, self.http)
+        self.contacts = ContactsService(self.db, self.sheets, self.settings)
+        self.templates = TemplateService(self.db)
 
     def start(self) -> None:
         """Called once the server is starting."""
 
     def close(self) -> None:
+        self.sheets.close()
         self.outlook.close()
         self.http.close()
         self.db.close()

@@ -166,6 +166,8 @@ class OAuthClient:
             )
         if problem in ("invalid_client", "unauthorized_client"):
             raise AppError(f"{app.label} didn't accept this app's client ID or secret. Check them in Settings.")
+        if response.status_code >= 500 or response.status_code == 429:
+            raise Unreachable(f"{app.label} sign-in is having trouble right now. Try again shortly.")
         raise ServiceError(f"{app.label} couldn't complete the sign-in. Try again.")
 
 
