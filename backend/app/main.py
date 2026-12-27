@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
-from .api import settings
+from .api import outlook, settings
 from .config import VERSION, Config
 from .context import AppContext
 from .security.access import AccessControl
@@ -73,6 +73,7 @@ def create_app(config: Config) -> FastAPI:
         return {"status": "ok", "version": VERSION}
 
     app.include_router(settings.router)
+    app.include_router(outlook.router)
 
     if config.static_dir:
 

@@ -21,8 +21,8 @@
     "build:backend": "node scripts/build-backend.mjs",
     "electron:build": "npm run build && npm run build:backend && electron-builder --config electron/electron-builder.yml",
     "typecheck": "npm run typecheck -w frontend",
-    "test": "node scripts/py.mjs -m pytest tests/backend -q",
-    "dev:mock": "node -e \"process.env.BMM_MOCK='1';require('child_process').spawn('npm',['run','dev','-w','frontend','--','--port','5174'],{stdio:'inherit',shell:true})\""
+    "test": "node scripts/py.mjs -m pytest tests/backend -q -n 6 --dist worksteal",
+    "lint": "node scripts/py.mjs -m ruff check backend/app backend/run.py tests"
   },
   "devDependencies": {
     "electron": "^45.8.2",

@@ -1,4 +1,7 @@
 -r requirements.txt
 pytest>=8
+pytest-xdist>=3.6
+pymap>=0.36
 aiosmtpd>=1.4.6
+ruff>=0.8
 pyinstaller>=6.11

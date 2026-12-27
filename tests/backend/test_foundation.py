@@ -3,13 +3,14 @@
 from datetime import UTC, datetime
 
 import pytest
+from fastapi.testclient import TestClient
+
 from app.config import Config
 from app.database.db import Database
 from app.main import create_app
 from app.security.secrets import SecretStore
 from app.utils import clock
 from app.utils.lock import AlreadyRunning
-from fastapi.testclient import TestClient
 
 
 def test_health_is_public(client):
