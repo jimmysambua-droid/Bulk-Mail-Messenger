@@ -28,13 +28,11 @@ export function useSignIn(provider: keyof typeof providers, onConnected: () => v
       try {
         const status = await providers[provider].status()
         if (!active) return
-        if (status.connected && status.sign_in.state !== 'waiting') {
-          setWaiting(false)
-          done.current()
-        } else if (status.sign_in.state !== 'waiting') {
-          setWaiting(false)
-          setError(status.sign_in.error ?? 'Sign-in was not completed.')
-        }
+        if (status.sign_in.state === 'waiting') return
+        setWaiting(false)
+        // While reconnecting, the old account still counts as connected, so check for a failure first.
+        if (status.sign_in.error || !status.connected) setError(status.sign_in.error ?? 'Sign-in was not completed.')
+        else done.current()
       } catch {
         // The next poll tries again.
       }

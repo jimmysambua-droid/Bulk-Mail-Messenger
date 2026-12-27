@@ -44,7 +44,7 @@ export function SendingBar({
       <span className="max-w-[40%] truncate" title={headline(job)} aria-live="polite">
         {headline(job)}
       </span>
-      <Progress value={percent(job)} aria-label="Progress" className="h-1.5 max-w-64 min-w-16 flex-1" />
+      <Progress value={percent(job)} aria-label="Progress" className="h-1.5 max-w-64 min-w-16 flex-1 max-md:hidden" />
       <Counts job={job} className="max-lg:hidden" />
       <span className="ml-auto flex shrink-0 items-center gap-1">
         <JobControls job={job} onChange={onChange} />

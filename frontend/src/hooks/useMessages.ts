@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, errorMessage } from '@/services/api'
+import { api, errorMessage, needsSignIn } from '@/services/api'
 import type { FolderId, MessageSummary } from '@/types'
 import { appendPage, mergeFirstPage } from '@/utils/messages'
 
@@ -11,6 +11,7 @@ interface State {
   cursor: string | null
   status: 'loading' | 'ready' | 'error'
   error: string | null
+  signInNeeded?: boolean
 }
 
 /** Loads a folder a page at a time and keeps the newest page up to date. */
@@ -35,14 +36,15 @@ export function useMessages(folder: FolderId, query: string) {
             cursor: continuing && page.next_cursor !== null ? previous.cursor : page.next_cursor,
             status: 'ready',
             error: null,
+            signInNeeded: false,
           }
         })
       } catch (error) {
         if (signal?.aborted || latestKey.current !== key) return
         setState((previous) =>
           previous.key === key && previous.status === 'ready'
-            ? { ...previous, error: errorMessage(error) }
-            : { key, items: [], cursor: null, status: 'error', error: errorMessage(error) },
+            ? { ...previous, error: errorMessage(error), signInNeeded: needsSignIn(error) }
+            : { key, items: [], cursor: null, status: 'error', error: errorMessage(error), signInNeeded: needsSignIn(error) },
         )
       }
     },
@@ -84,7 +86,7 @@ export function useMessages(folder: FolderId, query: string) {
         }))
       }
     } catch (error) {
-      if (latestKey.current === key) setState((previous) => ({ ...previous, error: errorMessage(error) }))
+      if (latestKey.current === key) setState((previous) => ({ ...previous, error: errorMessage(error), signInNeeded: needsSignIn(error) }))
     } finally {
       setLoadingMore(false)
     }
@@ -102,6 +104,6 @@ export function useMessages(folder: FolderId, query: string) {
   }, [])
 
   // While switching folders, never show the previous folder's messages.
-  const current = state.key === key ? state : { items: [], cursor: null, status: 'loading' as const, error: null }
+  const current: State = state.key === key ? state : { key, items: [], cursor: null, status: 'loading', error: null }
   return { ...current, hasMore: current.cursor !== null, loadingMore, refreshing, refresh, loadMore, update, remove }
 }

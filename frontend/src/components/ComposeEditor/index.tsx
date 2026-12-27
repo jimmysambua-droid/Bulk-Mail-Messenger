@@ -48,6 +48,7 @@ export function ComposeEditor({ request, from, onDirtyChange, onClose, onDraftSa
       Placeholder.configure({ placeholder: 'Write your message' }),
     ],
     content: request.html,
+    autofocus: request.mode === 'reply' || request.mode === 'reply_all' ? 'start' : false,
     editorProps: { attributes: { role: 'textbox', 'aria-label': 'Message body', 'aria-multiline': 'true' } },
     onUpdate: () => onDirtyChange(true),
     onFocus: () => {

@@ -36,6 +36,11 @@ export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong.'
 }
 
+/** The account has to be signed in to again before a retry can help. */
+export function needsSignIn(error: unknown): boolean {
+  return error instanceof ApiError && (error.code === 'sign_in_expired' || error.code === 'not_connected')
+}
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 async function request<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {

@@ -15,9 +15,11 @@ interface Props {
   selectedId: string | null
   onSelect: (message: MessageSummary) => void
   onRefresh: () => void
+  /** Missing when the account can't be reconnected in place. */
+  onReconnect?: () => void
 }
 
-export function MailList({ title, folder, query, messages, selectedId, onSelect, onRefresh }: Props) {
+export function MailList({ title, folder, query, messages, selectedId, onSelect, onRefresh, onReconnect }: Props) {
   const { items, status, error, hasMore, loadingMore, loadMore } = messages
   const sentinel = useRef<HTMLDivElement>(null)
 
@@ -50,9 +52,16 @@ export function MailList({ title, folder, query, messages, selectedId, onSelect,
         ) : status === 'error' ? (
           <div className="grid gap-3 p-4">
             <Notice tone="error">{error}</Notice>
-            <Button variant="outline" size="sm" className="justify-self-start" onClick={onRefresh}>
-              Try again
-            </Button>
+            <div className="flex gap-2">
+              {messages.signInNeeded && onReconnect && (
+                <Button size="sm" onClick={onReconnect}>
+                  Reconnect
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={onRefresh}>
+                Try again
+              </Button>
+            </div>
           </div>
         ) : items.length === 0 && !hasMore ? (
           query ? (

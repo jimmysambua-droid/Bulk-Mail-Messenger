@@ -41,6 +41,7 @@ export function MailPage({ account, onAccountChange }: { account: OutlookStatus;
   const messages = useMessages(folder, search)
   const reconnect = useSignIn('microsoft', () => {
     toast.success('Account reconnected')
+    refresh()
     onAccountChange()
   })
   useEffect(() => {
@@ -220,7 +221,7 @@ export function MailPage({ account, onAccountChange }: { account: OutlookStatus;
 
       <div className="flex min-h-0 flex-1">
         <Sidebar counts={counts} selected={folder} onSelect={selectFolder} />
-        <div className={cn('w-[360px] shrink-0 border-r bg-background max-lg:w-[300px] max-md:w-auto max-md:flex-1', paneOpen && 'max-md:hidden')}>
+        <div className={cn('w-[360px] shrink-0 border-r bg-background max-lg:w-[300px] max-md:w-auto max-md:min-w-0 max-md:flex-1', paneOpen && 'max-md:hidden')}>
           <MailList
             title={folderName(folder)}
             folder={folder}
@@ -229,6 +230,7 @@ export function MailPage({ account, onAccountChange }: { account: OutlookStatus;
             selectedId={selected?.id ?? null}
             onSelect={selectMessage}
             onRefresh={refresh}
+            onReconnect={account.method === 'oauth' ? () => void reconnect.start(account.email ?? '') : undefined}
           />
         </div>
         <main className={cn('min-w-0 flex-1 bg-background', !paneOpen && 'max-md:hidden')}>

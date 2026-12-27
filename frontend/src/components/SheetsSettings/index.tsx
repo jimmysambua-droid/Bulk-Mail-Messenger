@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useSignIn } from '@/hooks/useSignIn'
-import { api, errorMessage } from '@/services/api'
+import { api, errorMessage, needsSignIn } from '@/services/api'
 import type {
   Contact,
   ContactField,
@@ -47,6 +47,7 @@ const contactFields: { id: ContactField; label: string }[] = [
 export function SheetsSettings({ onClose, ...props }: Props) {
   const [status, setStatus] = useState<GoogleStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [session, setSession] = useState(0)
 
   const load = useCallback(() => {
     api.sheets
@@ -73,7 +74,7 @@ export function SheetsSettings({ onClose, ...props }: Props) {
         ) : !status ? (
           <Spinner label="Loading" className="p-6" />
         ) : status.connected ? (
-          <Configure status={status} onDisconnected={load} {...props} />
+          <Configure key={session} status={status} onDisconnected={load} onReconnected={() => setSession(session + 1)} {...props} />
         ) : (
           <ConnectGoogle status={status} onChange={load} />
         )}
@@ -118,7 +119,8 @@ function Configure({
   onStarted,
   onEditTemplate,
   onDisconnected,
-}: Omit<Props, 'onClose'> & { status: GoogleStatus; onDisconnected: () => void }) {
+  onReconnected,
+}: Omit<Props, 'onClose'> & { status: GoogleStatus; onDisconnected: () => void; onReconnected: () => void }) {
   const [files, setFiles] = useState<SpreadsheetFile[] | null>(null)
   const [url, setUrl] = useState('')
   const [info, setInfo] = useState<SpreadsheetInfo | null>(null)
@@ -133,6 +135,8 @@ function Configure({
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [busy, setBusy] = useState<'spreadsheet' | 'contacts' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [signInNeeded, setSignInNeeded] = useState(false)
+  const signIn = useSignIn('google', onReconnected)
   const [reviewing, setReviewing] = useState(false)
   const [content, setContent] = useState<EmailContent | null>(null)
 
@@ -151,6 +155,7 @@ function Configure({
     } catch (failure) {
       setInfo(null)
       setError(errorMessage(failure))
+      setSignInNeeded(needsSignIn(failure))
       return false
     } finally {
       setBusy(null)
@@ -174,7 +179,12 @@ function Configure({
     api.sheets
       .spreadsheets()
       .then((result) => setFiles(result.items))
-      .catch(() => setFiles([]))
+      .catch((failure) => {
+        setFiles([])
+        if (!needsSignIn(failure)) return
+        setError(errorMessage(failure))
+        setSignInNeeded(true)
+      })
   }, [openSpreadsheet])
 
   const openUrl = (event: FormEvent) => {
@@ -218,6 +228,7 @@ function Configure({
     } catch (failure) {
       setPreview(null)
       setError(errorMessage(failure))
+      setSignInNeeded(needsSignIn(failure))
     } finally {
       setBusy(null)
     }
@@ -351,7 +362,18 @@ function Configure({
           </form>
         </Section>
 
-        {error && <Notice tone="error">{error}</Notice>}
+        {(signIn.error ?? error) && (
+          <Notice tone="error">
+            <div className="flex items-center gap-3">
+              <span className="flex-1">{signIn.error ?? error}</span>
+              {signInNeeded && (
+                <Button size="sm" variant="outline" disabled={signIn.waiting} onClick={() => void signIn.start()}>
+                  {signIn.waiting ? 'Waiting for sign-in…' : 'Reconnect'}
+                </Button>
+              )}
+            </div>
+          </Notice>
+        )}
 
         {preview ? (
           <Section

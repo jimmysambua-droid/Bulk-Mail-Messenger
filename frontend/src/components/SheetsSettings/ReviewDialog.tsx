@@ -144,6 +144,9 @@ export function ReviewDialog({ source, sheetTitle, content, contacts, accountEma
                 blank unless the template has a fallback, such as {`{{${empty[0][0]}|your experience}}`}.
               </Notice>
             )}
+            {content.html.includes('Your Name') && (
+              <Notice tone="warning">The email is still signed "Your Name". Edit the template to use your own.</Notice>
+            )}
             <div className="flex items-center gap-1">
               <span className="min-w-0 flex-1 truncate">
                 To: <b className="font-semibold">{contact.name}</b> &lt;{contact.email}&gt;

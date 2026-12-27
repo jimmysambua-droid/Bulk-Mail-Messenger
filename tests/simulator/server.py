@@ -162,6 +162,12 @@ def create_app(sim: Simulator) -> FastAPI:
     def state():
         return {"deliveries": sim.deliveries, "tokens": [*sim.access, *sim.refresh]}
 
+    @app.post("/sim/fault/{op}/{kind}")
+    def fault(op: str, kind: str):
+        """Makes the next call fail, for trying out problems by hand in the demo."""
+        sim.fault(op, kind)
+        return {"ok": True}
+
     # Sign-in
 
     def consent(provider: str, request: Request) -> HTMLResponse:
