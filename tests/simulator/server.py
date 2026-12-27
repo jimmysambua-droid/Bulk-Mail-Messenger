@@ -158,6 +158,10 @@ def create_app(sim: Simulator) -> FastAPI:
     def health():
         return {"ok": True}
 
+    @app.get("/sim/state")
+    def state():
+        return {"deliveries": sim.deliveries, "tokens": [*sim.access, *sim.refresh]}
+
     # Sign-in
 
     def consent(provider: str, request: Request) -> HTMLResponse:

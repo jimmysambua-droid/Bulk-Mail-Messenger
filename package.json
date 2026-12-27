@@ -22,6 +22,7 @@
     "electron:build": "npm run build && npm run build:backend && electron-builder --config electron/electron-builder.yml",
     "typecheck": "npm run typecheck -w frontend",
     "test": "node scripts/py.mjs -m pytest tests/backend -q -n 6 --dist worksteal",
+    "test:desktop": "node tests/desktop.mjs",
     "lint": "node scripts/py.mjs -m ruff check backend/app backend/run.py tests"
   },
   "devDependencies": {

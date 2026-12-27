@@ -1,0 +1,39 @@
+appId: com.bulkmailmessenger.app
+productName: Bulk Mail Messenger
+directories:
+  output: release
+files:
+  - package.json
+  - electron/*.js
+  - electron/assets/icon.png
+extraResources:
+  - from: build/backend/bmm-backend
+    to: backend
+  - from: frontend/dist
+    to: web
+npmRebuild: false
+electronLanguages: [en-US]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+publish: null
+win:
+  icon: electron/assets/icon.ico
+  target:
+    - target: nsis
+      arch: x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Bulk-Mail-Messenger-Setup-${version}.${ext}
+mac:
+  icon: electron/assets/icon.png
+  category: public.app-category.productivity
+linux:
+  icon: electron/assets/icon.png
+  category: Email
+  target: AppImage
