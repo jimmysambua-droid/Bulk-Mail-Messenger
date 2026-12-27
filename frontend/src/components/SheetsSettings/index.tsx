@@ -232,6 +232,9 @@ function Configure({
   const contacts = preview?.data.contacts ?? []
   const eligible = contacts.filter((contact) => contact.eligibility === 'eligible')
   const chosen = contacts.filter((contact) => selected.has(contact.row))
+  const missingColumns = preview
+    ? (['email', 'status'] as const).filter((field) => preview.data.mapping[field] === null).map((field) => (field === 'email' ? 'Email' : 'Status'))
+    : []
 
   const toggle = (row: number) => {
     const next = new Set(selected)
@@ -383,6 +386,14 @@ function Configure({
                 ))}
               </div>
             )}
+            {missingColumns.length > 0 && (
+              <div className="mb-3">
+                <Notice tone="warning">
+                  No {missingColumns.join(' or ')} column was found. Choose it under Match columns
+                  {preview.data.mapping.status === null && ', or add a Status column to the sheet so sends can be recorded'}.
+                </Notice>
+              </div>
+            )}
             <p className="mb-2 text-muted-foreground">
               Rows {preview.data.start_row} to {preview.data.end_row}:{' '}
               <b className="font-semibold text-foreground">{eligible.length} eligible</b> of {plural(contacts.length, 'contact')}.
@@ -409,7 +420,7 @@ function Configure({
         <TemplatePicker onChange={setContent} onEdit={onEditTemplate} />
         <div className="ml-auto text-right">
           {jobActive && <p className="mb-1 text-xs text-muted-foreground">Finish or stop the current send first.</p>}
-          <Button disabled={!chosen.length || !content || jobActive} onClick={() => setReviewing(true)}>
+          <Button disabled={!chosen.length || !content || jobActive || missingColumns.length > 0} onClick={() => setReviewing(true)}>
             Review {chosen.length ? plural(chosen.length, 'email') : 'emails'}
           </Button>
         </div>

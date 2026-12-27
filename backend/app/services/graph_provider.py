@@ -197,6 +197,8 @@ class GraphProvider:
             # At worst this leaves an unused draft behind.
             raise Unreachable(error.message) from error
         except GraphError as error:
+            if error.http_status >= 500:
+                raise Unreachable("Outlook is having trouble right now.") from error
             raise _send_error(error) from error
 
     def submit(self, identifier: str, email: OutgoingEmail) -> None:

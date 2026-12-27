@@ -113,6 +113,14 @@ class OutlookService:
                     self._provider = ImapSmtpProvider(self.servers, account, password)
             return self._provider
 
+    def session(self) -> tuple[Account, MailProvider]:
+        """The account and its provider together, so the two can't belong to different accounts."""
+        with self._lock:
+            provider = self.provider()
+            account = self.account
+            assert account is not None
+            return account, provider
+
     def close(self) -> None:
         self._oauth.cancel()
         with self._lock:

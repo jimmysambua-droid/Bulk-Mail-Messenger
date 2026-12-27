@@ -6,7 +6,9 @@ from .config import Config
 from .database.db import Database
 from .security.secrets import SecretStore
 from .services.contacts_service import ContactsService
+from .services.email_service import EmailService
 from .services.outlook_service import OutlookService
+from .services.sending_service import SendingService
 from .services.settings_service import SettingsService
 from .services.sheets_service import SheetsService
 from .services.template_service import TemplateService
@@ -26,11 +28,15 @@ class AppContext:
         self.sheets = SheetsService(config, self.db, self.secrets, self.settings, self.http)
         self.contacts = ContactsService(self.db, self.sheets, self.settings)
         self.templates = TemplateService(self.db)
+        self.emails = EmailService(self.outlook)
+        self.sending = SendingService(self.db, self.outlook, self.sheets, self.contacts, self.settings)
 
     def start(self) -> None:
         """Called once the server is starting."""
+        self.sending.start()
 
     def close(self) -> None:
+        self.sending.close()
         self.sheets.close()
         self.outlook.close()
         self.http.close()
