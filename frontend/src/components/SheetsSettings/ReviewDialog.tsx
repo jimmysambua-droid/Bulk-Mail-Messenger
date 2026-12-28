@@ -31,7 +31,12 @@ export function ReviewDialog({ source, sheetTitle, content, contacts, accountEma
   const requestId = useRef(crypto.randomUUID())
   const contact = contacts[index]
   const [rows] = useState(() =>
-    contacts.map((item) => ({ row: item.row, email: item.email, resend: item.eligibility === 'already_sent' })),
+    contacts.map((item) => ({
+      row: item.row,
+      email: item.email,
+      resend: item.eligibility === 'already_sent',
+      first_name: item.first_name,
+    })),
   )
   const resends = rows.filter((row) => row.resend).length
 

@@ -21,6 +21,7 @@ from ..security.oauth import NEVER_SENT, OAuthApp, OAuthClient
 from ..security.secrets import SecretStore
 from ..utils import addresses, status
 from ..utils.errors import AppError, NotConnected, NotFound, RateLimited, ServiceError, Unreachable
+from ..utils.names import first_name
 from .settings_service import SettingsService
 from .template_service import normalize
 
@@ -51,6 +52,7 @@ PLACEHOLDER_NAMES: dict[ContactField, str] = {
     "stack": "Stack",
     "location": "Location",
 }
+FIRST_NAME_KEY = "firstname"
 _URL = re.compile(r"docs\.google\.com/spreadsheets/(?:u/\d+/)?d/([A-Za-z0-9_-]+)")
 _ID = re.compile(r"^[A-Za-z0-9_-]{2,200}$")
 
@@ -59,6 +61,12 @@ class SheetWriteFailed(ServiceError):
     """The Status cell can't be updated until someone changes something, so retrying alone won't help."""
 
     code = "sheet_write_failed"
+
+
+def set_first_name(values: dict[str, str], name: str) -> None:
+    """Fills {{First Name}}, whatever the spelling of a column that already has that name."""
+    title = next((title for title in values if normalize(title) == FIRST_NAME_KEY), "First Name")
+    values[title] = name
 
 
 def spreadsheet_id(url_or_id: str) -> str:
@@ -215,11 +223,17 @@ class SheetsService:
             for index, title in enumerate(headers):
                 if title and index != mapping["status"]:
                     values.setdefault(title, cells[index])
+            # The sheet's own First Name column wins; otherwise it comes from the full name.
+            first = next((text for title, text in values.items() if text and normalize(title) == FIRST_NAME_KEY), "")
+            first = first or first_name(value("name"))
+            if mapping["name"] is not None:
+                set_first_name(values, first)
             contacts.append(
                 Contact(
                     row=source.start_row + offset,
                     email=value("email"),
                     name=value("name"),
+                    first_name=first,
                     values=values,
                     status=value("status"),
                     status_kind=status.classify(value("status")),

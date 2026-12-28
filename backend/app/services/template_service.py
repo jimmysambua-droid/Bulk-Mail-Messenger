@@ -15,7 +15,7 @@ _PLACEHOLDER = re.compile(r"\{\{([^{}|]*)(?:\|([^{}]*))?\}\}")
 
 DEFAULT_SUBJECT = "Potential Opportunity"
 DEFAULT_HTML = (
-    "<p>Hello {{Name}},</p>"
+    "<p>Hello {{First Name|there}},</p>"
     "<p>I came across your profile and wanted to reach out regarding a potential opportunity.</p>"
     "<p>I noticed your experience with {{Stack}}.</p>"
     "<p>Would you be interested in discussing this opportunity?</p>"
@@ -23,6 +23,7 @@ DEFAULT_HTML = (
 )
 EXAMPLE_CONTACT = {
     "Name": "Pablo Guimarães",
+    "First Name": "Pablo",
     "Email": "pablo@example.com",
     "Phone": "+55 11 5550 0101",
     "LinkedIn": "linkedin.com/in/example",

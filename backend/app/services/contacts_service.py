@@ -6,7 +6,7 @@ from ..models.sheets import BulkRequest, Contact, SheetPreview, ValidationResult
 from ..utils import addresses, clock
 from ..utils.errors import AppError, Conflict
 from .settings_service import SettingsService
-from .sheets_service import SheetsService
+from .sheets_service import SheetsService, set_first_name
 from .template_service import normalize, placeholders, render
 
 
@@ -59,6 +59,9 @@ class ContactsService:
             if contact is None or addresses.key(contact.email) != addresses.key(selection.email):
                 raise Conflict(f"Row {selection.row} has changed since you loaded the contacts. Load them again.", code="sheet_changed")
             if contact.eligibility == "eligible" or (contact.eligibility == "already_sent" and selection.resend):
+                if selection.first_name is not None:
+                    contact.first_name = selection.first_name.strip()
+                    set_first_name(contact.values, contact.first_name)
                 chosen.append(contact)
         return preview, chosen
 

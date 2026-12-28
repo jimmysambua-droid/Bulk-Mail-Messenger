@@ -44,6 +44,7 @@ class Contact(BaseModel):
     row: int
     email: str
     name: str
+    first_name: str = ""
     values: dict[str, str]
     status: str
     status_kind: StatusKind
@@ -68,6 +69,8 @@ class RowSelection(BaseModel):
     # What the person saw when choosing, so a sheet that changed since can't redirect an email.
     email: str = Field(max_length=254)
     resend: bool = False
+    # Replaces the first name taken from the sheet. None keeps it.
+    first_name: str | None = Field(default=None, max_length=100)
 
 
 class BulkRequest(BaseModel):

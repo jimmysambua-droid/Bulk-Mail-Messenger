@@ -150,6 +150,8 @@ export interface Contact {
   row: number
   email: string
   name: string
+  /** From the sheet's First Name column, or taken from the full name. Empty when it can't be told. */
+  first_name: string
   values: Record<string, string>
   status: string
   status_kind: StatusKind
@@ -171,6 +173,8 @@ export interface RowSelection {
   row: number
   email: string
   resend: boolean
+  /** Replaces the first name taken from the sheet. */
+  first_name?: string
 }
 
 export interface ValidationResult {

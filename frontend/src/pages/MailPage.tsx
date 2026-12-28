@@ -14,7 +14,7 @@ import { useJob } from '@/hooks/useJob'
 import { useMessages } from '@/hooks/useMessages'
 import { useSignIn } from '@/hooks/useSignIn'
 import { api, errorMessage } from '@/services/api'
-import type { ComposeRequest, Folder, FolderId, MessageDetail, MessageSummary, OutlookStatus } from '@/types'
+import type { ComposeRequest, EmailContent, Folder, FolderId, MessageDetail, MessageSummary, OutlookStatus } from '@/types'
 import { cn } from '@/utils/cn'
 import { fullDate } from '@/utils/format'
 import { bodyContent } from '@/utils/html'
@@ -124,6 +124,12 @@ export function MailPage({ account, onAccountChange }: { account: OutlookStatus;
     } catch (error) {
       toast.error(errorMessage(error))
     }
+  }
+
+  /** The default template changed in the Sheets panel, so an untouched copy open here is out of date. */
+  const templateSaved = ({ subject, html }: EmailContent) => {
+    if (dirty) return
+    setCompose((open) => (open?.request.kind === 'template' ? { key: open.key + 1, request: { ...open.request, subject, html } } : open))
   }
 
   const remove = async (message: MessageDetail, permanent: boolean) => {
@@ -263,7 +269,7 @@ export function MailPage({ account, onAccountChange }: { account: OutlookStatus;
           accountEmail={account.email ?? ''}
           jobActive={jobActive}
           onClose={() => setPanel(null)}
-          onEditTemplate={() => void openTemplate()}
+          onTemplateSaved={templateSaved}
           onStarted={(started) => {
             setJob(started)
             setPanel(null)

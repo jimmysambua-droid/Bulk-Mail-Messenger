@@ -22,9 +22,15 @@ import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/utils/cn'
 
-export const defaultPlaceholders = ['Name', 'Email', 'Phone', 'LinkedIn', 'Stack', 'Location']
+export const defaultPlaceholders = ['First Name', 'Name', 'Email', 'Phone', 'LinkedIn', 'Stack', 'Location']
 
-export function FormatBar({ editor, onInsert }: { editor: Editor; onInsert: (placeholder: string) => void }) {
+interface Props {
+  editor: Editor
+  onInsert: (placeholder: string) => void
+  placeholders?: string[]
+}
+
+export function FormatBar({ editor, onInsert, placeholders = defaultPlaceholders }: Props) {
   const state = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -73,9 +79,9 @@ export function FormatBar({ editor, onInsert }: { editor: Editor; onInsert: (pla
             <Braces className="text-primary" /> Insert placeholder <ChevronDown className="text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" onCloseAutoFocus={(event) => event.preventDefault()}>
-          {defaultPlaceholders.map((name) => (
-            <DropdownMenuItem key={name} onSelect={() => onInsert(`{{${name}}}`)}>
+        <DropdownMenuContent align="start" className="max-h-80" onCloseAutoFocus={(event) => event.preventDefault()}>
+          {placeholders.map((name) => (
+            <DropdownMenuItem key={name} onSelect={() => onInsert(name === 'First Name' ? '{{First Name|there}}' : `{{${name}}}`)}>
               {`{{${name}}}`}
             </DropdownMenuItem>
           ))}

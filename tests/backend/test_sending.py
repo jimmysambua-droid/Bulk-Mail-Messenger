@@ -52,7 +52,7 @@ def start(client, rows=ELIGIBLE, request_id="request-0001", expect=202, **fields
         "source": SOURCE,
         "subject": "Role for {{Name}}",
         "html": "<p>Hello {{Name}}, about {{Stack|your work}}</p>",
-        "rows": [{"row": row, "email": email} for row, email in rows.items()],
+        "rows": rows if isinstance(rows, list) else [{"row": row, "email": email} for row, email in rows.items()],
         "confirmed": True,
         **fields,
     }
@@ -111,6 +111,19 @@ def test_each_contact_gets_one_personal_email_and_a_status(client, sim):
     sent = client.get("/api/outlook/messages", params={"folder": "sent"}).json()["items"]
     assert sum(message["subject"].startswith("Role for") for message in sent) == 6
     assert client.get("/api/outlook/messages", params={"folder": "drafts"}).json()["items"][0]["subject"].startswith("Senior")
+
+
+def test_each_contact_is_greeted_by_first_name_or_the_corrected_one(client, sim):
+    rows = [
+        {"row": 2, "email": ELIGIBLE[2]},
+        {"row": 3, "email": ELIGIBLE[3], "first_name": " Hanni "},
+        {"row": 5, "email": ELIGIBLE[5], "first_name": ""},
+    ]
+    result = start(client, subject="For {{First Name|you}}", html="<p>Hello {{First Name|there}},</p>", rows=rows)
+    finished(client, result["id"])
+    assert [delivery["subject"] for delivery in sim.deliveries] == ["For Pablo", "For Hanni", "For you"]
+    for delivery, name in zip(sim.deliveries, ["Pablo", "Hanni", "there"], strict=True):
+        assert f"Hello {name}," in delivery["html"]
 
 
 def test_sending_needs_confirmation(client, sim):
@@ -389,7 +402,7 @@ def test_history_survives_and_protects_after_restart(cloud_config, sim):
 
 
 def test_template_is_saved(client):
-    assert "{{Name}}" in client.get("/api/email/template").json()["html"]
+    assert "Hello {{First Name|there}}," in client.get("/api/email/template").json()["html"]
     saved = client.put("/api/email/template", json={"subject": "Hey {{Name}}", "html": "<p>New</p>"}).json()
     assert client.get("/api/email/template").json() == saved
 

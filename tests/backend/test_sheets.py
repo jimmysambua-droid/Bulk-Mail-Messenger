@@ -95,6 +95,23 @@ def test_validation_counts_and_placeholder_checks(client):
     assert result["empty_placeholders"] == {"Stack": 1}
 
 
+def test_first_names_come_from_the_full_name(client, sim):
+    rows = sim.spreadsheets["demo-sheet-1"]["worksheets"][0]["rows"]
+    rows[1][0] = "Juan Carlos Medina Ríos"
+    contact = preview(client)["contacts"][0]
+    assert (contact["first_name"], contact["values"]["First Name"]) == ("Juan Carlos", "Juan Carlos")
+    assert contact["values"]["Name"] == "Juan Carlos Medina Ríos"
+
+
+def test_the_sheets_own_first_name_column_wins(client, sim):
+    rows = sim.spreadsheets["demo-sheet-1"]["worksheets"][0]["rows"]
+    rows[0][2] = "first name"
+    rows[1][2], rows[2][2] = "Pablito", ""
+    first, second = preview(client)["contacts"][:2]
+    assert (first["first_name"], first["values"]["first name"]) == ("Pablito", "Pablito")
+    assert (second["first_name"], second["values"]["first name"]) == ("Hannah", "Hannah")
+
+
 def test_a_sheet_that_changed_is_noticed(client):
     body = {"source": SOURCE, "subject": "Hi", "html": "<p>x</p>", "rows": [{"row": 2, "email": "someone.else@example.com"}]}
     response = client.post("/api/sheets/validate", json=body)

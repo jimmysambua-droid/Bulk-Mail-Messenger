@@ -1,6 +1,4 @@
-import { Placeholder } from '@tiptap/extensions'
-import { EditorContent, useEditor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
+import { EditorContent } from '@tiptap/react'
 import { Eye, FlaskConical, Save, SendHorizontal, Star, X } from 'lucide-react'
 import { type FormEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -12,6 +10,7 @@ import { api, errorMessage } from '@/services/api'
 import type { ComposePayload, ComposeRequest, EmailContent } from '@/types'
 import { FormatBar } from './FormatBar'
 import { PreviewDialog } from './PreviewDialog'
+import { useEmailEditor } from './useEmailEditor'
 
 interface Props {
   request: ComposeRequest
@@ -32,28 +31,18 @@ const titles = { new: 'New message', reply: 'Reply', reply_all: 'Reply all', for
 
 export function ComposeEditor({ request, from, onDirtyChange, onClose, onDraftSaved, onSent }: Props) {
   const [to, setTo] = useState(request.to)
-  const [subject, setSubject] = useState(request.subject)
   const [busy, setBusy] = useState<'send' | 'draft' | 'template' | 'test' | null>(null)
   const [preview, setPreview] = useState<EmailContent | null>(null)
   const [testOpen, setTestOpen] = useState(false)
   const [testAddress, setTestAddress] = useState(from)
   const draftId = useRef(request.draftId)
-  const subjectInput = useRef<HTMLInputElement>(null)
-  const lastFocused = useRef<'subject' | 'body'>('body')
   const template = request.kind === 'template'
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ link: { openOnClick: false }, heading: false, codeBlock: false, horizontalRule: false }),
-      Placeholder.configure({ placeholder: 'Write your message' }),
-    ],
-    content: request.html,
+  const { editor, subject, subjectProps, insertPlaceholder } = useEmailEditor({
+    subject: request.subject,
+    html: request.html,
     autofocus: request.mode === 'reply' || request.mode === 'reply_all' ? 'start' : false,
-    editorProps: { attributes: { role: 'textbox', 'aria-label': 'Message body', 'aria-multiline': 'true' } },
-    onUpdate: () => onDirtyChange(true),
-    onFocus: () => {
-      lastFocused.current = 'body'
-    },
+    onEdit: () => onDirtyChange(true),
   })
 
   const content = (): EmailContent => ({ subject: subject.trim(), html: editor.getHTML() })
@@ -106,22 +95,6 @@ export function ComposeEditor({ request, from, onDirtyChange, onClose, onDraftSa
       toast.success(`Test email sent to ${testAddress.trim()}`)
       setTestOpen(false)
     })
-  }
-
-  const insertPlaceholder = (placeholder: string) => {
-    const input = subjectInput.current
-    if (lastFocused.current === 'subject' && input) {
-      const start = input.selectionStart ?? subject.length
-      const end = input.selectionEnd ?? start
-      setSubject(subject.slice(0, start) + placeholder + subject.slice(end))
-      onDirtyChange(true)
-      requestAnimationFrame(() => {
-        input.focus()
-        input.setSelectionRange(start + placeholder.length, start + placeholder.length)
-      })
-    } else {
-      editor.chain().focus().insertContent(placeholder).run()
-    }
   }
 
   return (
@@ -195,16 +168,7 @@ export function ComposeEditor({ request, from, onDirtyChange, onClose, onDraftSa
         <Row label="Subject" htmlFor="compose-subject">
           <input
             id="compose-subject"
-            ref={subjectInput}
-            value={subject}
-            placeholder="Add a subject"
-            onFocus={() => {
-              lastFocused.current = 'subject'
-            }}
-            onChange={(event) => {
-              setSubject(event.target.value)
-              onDirtyChange(true)
-            }}
+            {...subjectProps}
             className="h-9 flex-1 bg-transparent font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground"
           />
         </Row>

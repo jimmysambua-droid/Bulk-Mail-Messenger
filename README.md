@@ -72,9 +72,15 @@ To use `.env`, copy `.env.example` to `.env` and fill it in. Git ignores that fi
 
 ## Send to contacts
 
-1. Choose **Drafting** to write the template. `{{Name}}`, `{{Email}}`, `{{Phone}}`, `{{LinkedIn}}`, `{{Stack}}` and `{{Location}}` are filled in for each contact, and so is any other column header. `{{Stack|your work}}` gives a fallback for empty cells.
-2. Choose **Google Sheets**, pick the spreadsheet, worksheet and rows, and load the contacts. Columns are found by their headers; use **Match columns** to correct them. The sheet needs an Email and a Status column.
+1. Choose **Google Sheets**, pick the spreadsheet, worksheet and rows, and load the contacts. The last sheet you used is loaded for you. Columns are found by their headers; use **Match columns** to correct them. The sheet needs an Email and a Status column.
+2. Write the email beside the contacts, starting from the default email or a saved draft. **Preview** shows it for any contact. **Save as default** keeps your changes for next time; otherwise they are used for this send only. **Drafting** edits the same default email.
 3. Review the emails, send yourself a test, then confirm.
+
+`{{First Name}}`, `{{Name}}`, `{{Email}}`, `{{Phone}}`, `{{LinkedIn}}`, `{{Stack}}` and `{{Location}}` are filled in for each contact, and so is any other column header. `{{Stack|your work}}` gives a fallback for empty cells.
+
+`{{First Name}}` comes from the sheet's First Name column if it has one, and otherwise from the full name. Common double names stay together, so "Juan Carlos Medina Ríos" becomes "Juan Carlos". When it can't be told, as in "J. Medina", it is left empty. You can correct it in the contact list before sending; the sheet isn't changed.
+
+The checkbox at the top of the list selects everyone who can be emailed, including contacts already emailed. The panel shows how many of those are selected and can unselect them in one click.
 
 A contact is skipped when the address is missing, invalid or a duplicate, when they were already emailed, or when they opted out. A Status such as `Unsubscribed` or `Do not contact` counts as opting out. Other text there is treated as a note and doesn't stop an email.
 
